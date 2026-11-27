@@ -34,6 +34,7 @@
 
 #include "upd765.h"
 #include "fdc.h"
+#include "kimnet.h"
 #include "imd.h"
 #include "dma.h"
 #include "config.h"
@@ -928,6 +929,7 @@ static void __not_in_flash_func(fdc_mem_write_interrupt_handler)( void )
         fdc_sm.last_event = UDR_WRITE;
         sem_release( &fdc_sm.sem );
     }
+    kimnet_bus_write( *read_addr );
 
     // Acknowledge interrupt
     dma_hw->ints0 = 1u << dma_write_channel;
@@ -940,6 +942,7 @@ static void __not_in_flash_func(fdc_mem_read_interrupt_handler)( void )
         fdc_sm.last_event = UDR_READ;
         sem_release( &fdc_sm.sem );
     }
+    kimnet_bus_read( *read_addr );
 
     // Acknowledge interrupt
     pio0->irq = 1u << 0;

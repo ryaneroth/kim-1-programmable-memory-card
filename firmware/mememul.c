@@ -29,6 +29,7 @@
 #include "pins.h"
 #include "dmacfg.h"
 #include "fdc.h"
+#include "kimnet.h"
 
 static void mememul_gpio_pins( PIO pio )
 {
@@ -70,10 +71,8 @@ static int mememul_create_memread_sm( PIO pio )
     pio_sm_set_pindirs_with_mask( pio, memread_sm, (1 << CE), (1 << CE)|(1 << RW)|(1 << PHI2) ); // Set CE as output, RW and PHI2 as input
     pio_sm_set_pins_with_mask( pio, memread_sm, (1 << CE), (1 << CE) );                     // Ensure CE is disabled by default
 
-	if ( config.fdc.enabled )
-    {
-        pio_set_irq0_source_enabled(pio, pis_interrupt0, true);                                 // Make this SM the exclusive source for PIO0_IRQ_0;
-    }
+    // Bus read interrupts, for the FDC and KIMNET registers
+    pio_set_irq0_source_enabled(pio, pis_interrupt0, true);                                 // Make this SM the exclusive source for PIO0_IRQ_0;
 
     pio_sm_init( pio, memread_sm, memread_offset, &memread_config );
 
@@ -195,10 +194,11 @@ void mememul_setup( uint16_t *mem_map )
     {
         fdc_set_dma_write_channel( write_data_dma );
         fdc_set_read_addr( &dma_channel_hw_addr(read_data_dma)->read_addr );
-
-        dma_channel_set_irq0_enabled( write_data_dma, true );
-
     }
+
+    // Bus write interrupts, for the FDC and KIMNET registers
+    kimnet_set_bus( &dma_channel_hw_addr(read_data_dma)->read_addr, write_data_dma );
+    dma_channel_set_irq0_enabled( write_data_dma, true );
 
     // Enable State Machines
     //

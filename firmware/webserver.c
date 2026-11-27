@@ -31,6 +31,7 @@
 #include "video.h"
 #include "imd.h"
 #include "fdc.h"
+#include "kimnet.h"
 #include "debug.h"
 
 #include "ff.h"
@@ -1234,5 +1235,6 @@ void webserver_run( void )
         net_event_poll();
         net_state_poll();
         tcp_socks_poll();
+        kimnet_poll();
     }
 }

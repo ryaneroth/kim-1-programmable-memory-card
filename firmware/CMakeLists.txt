@@ -53,6 +53,7 @@ target_sources(mememul PRIVATE
         webserver.c
         httpd.c
         config.c
+        kimnet.c
         )
 
 target_compile_options(mememul PRIVATE "-Wno-builtin-macro-redefined")

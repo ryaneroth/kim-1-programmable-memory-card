@@ -31,6 +31,7 @@
 #include "fdc.h"
 #include "wlan.h"
 #include "webserver.h"
+#include "kimnet.h"
 
 
 void main( void )
@@ -60,11 +61,19 @@ void main( void )
     {
         fdc_setup( &mem_map[0] );
     }
+    else
+    {
+        kimnet_start_core1();       // the KIMNET bus interrupts run on core 1
+    }
 
     // Setup wireless network. This function only returns if connection is
     // successful.
     //
     wlan_setup();
+
+    // KIM-1 network port (active when the memory map enables it)
+    //
+    kimnet_init( &mem_map[0] );
 
     // Setup commands webserver. This function never returns
     //
