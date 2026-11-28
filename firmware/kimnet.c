@@ -191,10 +191,14 @@ static void core1_main( void )
     }
 }
 
+// Core 1's stack: not the SDK default, which core 0's stack runs into (see
+// fdc.c)
+static uint32_t core1_stack[1024];          // 4 KB
+
 void kimnet_start_core1( void )
 {
     multicore_reset_core1();
-    multicore_launch_core1( core1_main );
+    multicore_launch_core1_with_stack( core1_main, core1_stack, sizeof( core1_stack ) );
 }
 
 /* ----------------------------------------------- network side (core 0) */
